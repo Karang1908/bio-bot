@@ -7527,10 +7527,20 @@ pipeline (30 min dog babbling with held set-downs, then fly, drone and G1 30 min
   - **fly** 100% at 5 min;
   - **drone** 83–84% → 96% → 100% by 20 min;
   - **G1** 99–100% at 5 min.
-- About as fast as the fly-wired brain did when resumed (§6.60, §6.69, §6.70). The fly-wired run from scratch
-  (`babble-scratch-fly`) is still running for the exact comparison.
-- **If it matches:** body-map learning does not depend on the fly's wiring (Hebbian maps form with any wiring of this
-  size), so the wiring's value must be tested on skills (tilt, balance, turning), the expensive comparison.
+- **The fly-wired brain from scratch** (`babble-scratch-fly`, the same pipeline, same seeds):
+  - dog 95–96% at 5 min, 100% at 10;
+  - G1 100% at 5;
+  - fly 100% at 5;
+  - drone 77–79% → 93–95% → 99% → 100% at 30.
+- **Result:** fly wiring and random wiring learn every body map equally fast (within a few points either way;
+  the drone is slightly faster with random wiring). Body-map discovery does not depend on the fly's wiring: Hebbian
+  maps form with any wiring of this size.
+- **Unexplained:** the fly-wired run took about 1.7–2× longer in wall time for the same simulated minutes (e.g. 30 min
+  of fly babbling: 1,584–1,648 s vs 868–874 s). The workloads have the same synapse counts; Kaggle machine variance or
+  different activity are possible, not measured.
+- **Next (`17d3035`):** test the wiring on skills. Both from-scratch brains practise the dog's skills for 120 min with
+  identical settings (`babble-skills-flywired`; the random-wired arm launches when a slot frees). Saved brains now
+  record their wiring (`core_seed`) and refuse to continue on different wiring.
 
 ## 7. Open problems and next steps
 
