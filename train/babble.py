@@ -226,7 +226,7 @@ def fetch_go2(root: Path) -> Path:
 
 
 BRAIN_KEYS = ("map", "Q", "mean", "var", "seen", "motor_baseline", "rest_baseline", "rest_mean", "rest_sense",
-              "reflex_scale", "drives", "push", "fibre_neuron", "fibre_gain", "Qc")
+              "reflex_scale", "drives", "push", "fibre_neuron", "fibre_gain", "Qc", "core_seed")
 
 
 def save_brain(brain, path):
@@ -265,6 +265,10 @@ def load_body_parts(brain, path, name):
 def load_brain(brain, path):
     """Continue an existing brain. Its fixed wiring must match exactly; learned parts must all be present."""
     with np.load(path) as z:
+        saved_core = int(z["core_seed"]) if "core_seed" in z.files else 0
+        if saved_core != int(getattr(brain, "core_seed", 0)):
+            raise SystemExit(f"{path}: this brain was built on wiring --random_core {saved_core}, but this run uses "
+                             f"{int(getattr(brain, 'core_seed', 0))}; refusing to continue it on different wiring")
         n_old = len(z["fibre_neuron"])
         for k in ("drives", "push", "fibre_neuron", "fibre_gain"):
             cur = getattr(brain, k)
@@ -541,6 +545,7 @@ class Brain:
         self.sense = np.where(role == 0)[0]
         self.motor = np.where(role == 1)[0]
         self.n_core = self.N                       # the fly's own neurons; grown ones are appended after these
+        self.core_seed = int(RANDOM_CORE)          # which wiring this brain runs on (0 = the fly's)
         # genome, part 1: each motor neuron drives one motor, pushing one way or the other
         self.drives = rng.integers(0, n_motors, len(self.motor))
         self.push = rng.choice([-1.0, 1.0], len(self.motor))
