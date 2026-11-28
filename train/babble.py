@@ -539,6 +539,7 @@ class Brain:
         self.W = sparse.csr_matrix((w * GAIN, (post, pre)), shape=(self.N, self.N))
         self.sense = np.where(role == 0)[0]
         self.motor = np.where(role == 1)[0]
+        self.n_core = self.N                       # the fly's own neurons; grown ones are appended after these
         # genome, part 1: each motor neuron drives one motor, pushing one way or the other
         self.drives = rng.integers(0, n_motors, len(self.motor))
         self.push = rng.choice([-1.0, 1.0], len(self.motor))
@@ -1932,6 +1933,58 @@ def cpg_check(brain, log, seconds=10.0):
     return rate, share, silent
 
 
+def identify_bodies(brain, bodies, log, rng, lives=20, seconds=3.0):
+    """Measurement probe (not the brain's own report): does the shared centre's activity differ by which body is
+    plugged in? For each body: lives standing with the +-0.1 wobble and practice-level variation; per life the mean rate
+    of every central neuron (the fly's own neurons that are neither sensory nor motor). Nearest-centroid on held-out
+    lives (half to learn the centroids, half to test). Chance = 1 / number of bodies."""
+    if brain.body_name != "go2":
+        raise SystemExit("identify_bodies: start plugged into the dog")
+    central = np.setdiff1d(np.arange(brain.n_core), np.concatenate([brain.sense, brain.motor]))
+    active = brain.body_name
+    feats = {}
+    for name, body, help_ in bodies:
+        brain.use(name)
+        brain.reflex = SKILL_REFLEX
+        settle_reflex(body, brain)
+        J = len(body.joint)
+        rows = []
+        for _ in range(lives):
+            body.reset("stand")
+            body.support = help_
+            brain.fresh()
+            noise = np.zeros(len(brain.motor))
+            acc = np.zeros(len(central))
+            T = int(seconds / BRAIN_DT)
+            for _ in range(T):
+                noise += BRAIN_DT / BABBLE_TAU * -noise + np.sqrt(2 * BRAIN_DT / BABBLE_TAU) * rng.standard_normal(len(noise))
+                r = brain.step(body.feel(), SKILL_NOISE * BABBLE_SIZE * noise)
+                body.step(np.clip(brain.command(r) + rng.uniform(-0.1, 0.1, J), -1.0, 1.0))
+                acc += r[central]
+            rows.append(acc / T)
+            body.support = 0.0
+        feats[name] = np.array(rows)
+    brain.use(active)
+    brain.reflex = 0.0
+    names = list(feats)
+    half = lives // 2
+    cent = np.array([feats[n][:half].mean(0) for n in names])
+    hits, total, conf = 0, 0, {}
+    for i, n in enumerate(names):
+        for x in feats[n][half:]:
+            j = int(np.argmin(((cent - x) ** 2).sum(1)))
+            hits += int(j == i); total += 1
+            conf[(n, names[j])] = conf.get((n, names[j]), 0) + 1
+    cos = lambda a, b: float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12))
+    sims = {f"{names[i]}-{names[j]}": cos(cent[i] - cent.mean(0), cent[j] - cent.mean(0)) for i in range(len(names)) for j in range(i + 1, len(names))}
+    out = {"accuracy": hits / total, "chance": 1 / len(names), "tested": total, "central_neurons": int(len(central)),
+           "confusion": {f"{a}->{b}": c for (a, b), c in conf.items()}, "centroid_similarity": sims}
+    log(f"IDENTIFY which body is plugged in, from the shared centre's activity ({len(central)} central neurons, nearest "
+        f"centroid, {total} held-out lives): {out['accuracy']:.0%} correct (chance {out['chance']:.0%}); confusions "
+        + ", ".join(f"{k} {v}" for k, v in out["confusion"].items() if k.split("->")[0] != k.split("->")[1]) + "")
+    return out
+
+
 def others_setup(brain, others):
     """Several bodies at once: the other bodies plugged in beside the tested one (each settled at rest once, with its
     own random stream so the tested body's lives stay the same lives)."""
@@ -2496,6 +2549,8 @@ def main():
                     help="with --cpg: measure, stage by stage, where the rhythm's signal goes on its way to the joints")
     ap.add_argument("--cpg_feasibility", action="store_true",
                     help="with --cpg: premise check, can random rhythm-to-motor synapses of each size turn the body at all?")
+    ap.add_argument("--identify", action="store_true",
+                    help="probe: can the shared centre's activity tell which body is plugged in?")
     ap.add_argument("--random_core", type=int, default=0,
                     help="the control brain: shuffle every synapse's target (seed; 0 = the real fly wiring)")
     ap.add_argument("--multi", default="",
@@ -2769,6 +2824,11 @@ def main():
                 if any(b_ is None for _, b_, _ in multi):
                     raise SystemExit(f"--multi {args.multi}: every listed body must be grown in this run")
             practised = {"turn_eval": turn_eval(body, brain, log, np.random.default_rng(int(args.eval_seed) + dog), others=multi)}
+            args.skills = 0.0
+        if args.identify:                                                 # which body is it in? (measurement probe)
+            grown = {"g1": g1_body, "fly": fly_body, "drone": drone_body}
+            bl = [("go2", body, 0.0)] + [(n, grown[n], G1_MULTI_HELP if n == "g1" else 0.0) for n in ("g1", "fly", "drone") if grown[n] is not None]
+            g1_results["identify"] = identify_bodies(brain, bl, log, np.random.default_rng(int(args.eval_seed) + 50 + dog))
             args.skills = 0.0
         if args.cpg and args.cpg_trace:
             practised = {"cpg_trace": {f"{sz:g}": cpg_trace(body, brain, log, np.random.default_rng(6100 + dog), size=sz)
