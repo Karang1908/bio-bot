@@ -7514,10 +7514,24 @@ run at once. Their motor control is untouched; the gate is set before they settl
 - **It is a trade-off:** the dimmed bodies get somewhat worse (fly 97% → 80–85%), like divided attention.
 - Not fully fixed (dog up 73–80% vs 93–97% alone; dog 2's roll right still low).
 
-**Next for attention:**
-- A sweep (0.5, 0.1).
-- A gate that is not fixed: full gain on the body being asked to do something, lower on the others, or a gain learned
-  by reward.
+**Sweep (`babble-multi-gate50`, `babble-multi-gate10`, the same lives):**
+
+| gate on the others' senses | 1 | 0.5 | 0.25 | **0.1** | dog alone |
+|---|---|---|---|---|---|
+| dog 1 brain: up, nothing asked | 53% | 77% | 80% | **97%** | 97% |
+| dog 2 brain: up, nothing asked | 3% | 37% | 73% | **93%** | 93% |
+| dog tilt vs alone (worst z) | −6.1 / −11.0 SE | −3.6 / −4.3 SE | −1.9 / −3.5 SE | **−0.8 / −2.9 SE** | — |
+| G1 up meanwhile | 98–99% | 97–98% | 95–97% | 90–92% | — |
+| fly up meanwhile | 97% | 88–93% | 80–85% | **75–77%** | — |
+
+**Results:**
+- A clean dose–response. At 0.1 the dog is as if alone (except dog 2's roll right, −2.9 SE), while the G1 and fly
+  still mostly stand.
+- The interference is explained by the other bodies' sensory input. The attended body's gain is the unattended bodies'
+  loss.
+
+**Next for attention:** a gate that moves. Full gain on the body being asked to do something, low on the others until
+they need it; or a gain learned by reward.
 
 **5. Control brain, first half** (`1963046`, `--random_core 777`, `babble-scratch-random`): a degree-preserving random
 rewiring (every synapse keeps its sender, sign and strength; targets shuffled), from scratch through the same
