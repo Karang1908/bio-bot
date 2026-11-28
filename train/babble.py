@@ -265,7 +265,10 @@ def load_body_parts(brain, path, name):
 def load_brain(brain, path):
     """Continue an existing brain. Its fixed wiring must match exactly; learned parts must all be present."""
     with np.load(path) as z:
-        saved_core = int(z["core_seed"]) if "core_seed" in z.files else 0
+        if "core_seed" not in z.files:                                    # saved before brains recorded their wiring
+            print(f"{path}: wiring not recorded (older brain); trusting this run's --random_core "
+                  f"{int(getattr(brain, 'core_seed', 0))}", flush=True)
+        saved_core = int(z["core_seed"]) if "core_seed" in z.files else int(getattr(brain, "core_seed", 0))
         if saved_core != int(getattr(brain, "core_seed", 0)):
             raise SystemExit(f"{path}: this brain was built on wiring --random_core {saved_core}, but this run uses "
                              f"{int(getattr(brain, 'core_seed', 0))}; refusing to continue it on different wiring")
