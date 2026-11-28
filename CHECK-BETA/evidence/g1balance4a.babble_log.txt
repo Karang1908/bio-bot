@@ -1,0 +1,133 @@
+body: Go2, 12 joints (FL_hip, FL_thigh, FL_calf, FR_hip, FR_thigh, FR_calf, RL_hip, RL_thigh, RL_calf, RR_hip, RR_thigh, RR_calf); free on the ground, with foot touch and an inner ear; set down somewhere new every 15 s; muscle tone (stiffness 20 N m/rad, damping 0.5), the brain moves the set points, which relax back to the set-down posture over 0.5 s (set points move up to 9 rad/s, reach up to 4.5 rad); 61 nerves; physics 10 steps per brain step
+brain: fly connectome, 7019 neurons, 502438 connections; it is told nothing about the body
+[dog 1/2] continuing the saved brain /kaggle/input/notebooks/karang1908/bio-bot-babble-g1balance3/brain_dog1.npz (it has felt 157500 brain steps; skill synapses present)
+[dog 1/2] grew the G1's periphery by copying: 2032 sensory neurons (127 nerves x 16), 370 motor neurons (29 motors), 136910 copied synapses; brain now 9421 neurons. The dog's neurons, wiring and learned parts are unchanged.
+[dog 1/2] restored what it learned in the G1 from /kaggle/input/notebooks/karang1908/bio-bot-babble-g1balance3/brain_dog1.npz
+[dog 1/2, in the G1] G1 balance practice  5.0 min ( 182 s): up at the end 100%; parent's help now 0.27 (mean 0.39); felt tilt 0.34; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 10.0 min ( 366 s): up at the end 82%; parent's help now 0.23 (mean 0.23); felt tilt 0.69; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 15.0 min ( 551 s): up at the end 85%; parent's help now 0.20 (mean 0.21); felt tilt 0.69; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 20.0 min ( 731 s): up at the end 78%; parent's help now 0.22 (mean 0.23); felt tilt 0.64; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 25.0 min ( 913 s): up at the end 82%; parent's help now 0.19 (mean 0.23); felt tilt 0.68; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 30.0 min (1093 s): up at the end 75%; parent's help now 0.27 (mean 0.21); felt tilt 0.75; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 35.0 min (1274 s): up at the end 82%; parent's help now 0.23 (mean 0.22); felt tilt 0.65; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 40.0 min (1456 s): up at the end 80%; parent's help now 0.20 (mean 0.20); felt tilt 0.64; skill synapses 0.05 of the map
+[dog 1/2, in the G1] G1 balance practice 45.0 min (1645 s): up at the end 72%; parent's help now 0.18 (mean 0.18); felt tilt 0.81; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 50.0 min (1831 s): up at the end 82%; parent's help now 0.20 (mean 0.20); felt tilt 0.68; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 55.0 min (2016 s): up at the end 85%; parent's help now 0.17 (mean 0.23); felt tilt 0.60; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 60.0 min (2200 s): up at the end 75%; parent's help now 0.20 (mean 0.20); felt tilt 0.76; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 65.0 min (2384 s): up at the end 72%; parent's help now 0.22 (mean 0.21); felt tilt 0.79; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 70.0 min (2567 s): up at the end 67%; parent's help now 0.24 (mean 0.21); felt tilt 0.93; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 75.0 min (2754 s): up at the end 83%; parent's help now 0.21 (mean 0.23); felt tilt 0.63; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 80.0 min (2939 s): up at the end 72%; parent's help now 0.23 (mean 0.19); felt tilt 0.82; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 85.0 min (3129 s): up at the end 75%; parent's help now 0.21 (mean 0.20); felt tilt 0.80; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 90.0 min (3316 s): up at the end 78%; parent's help now 0.23 (mean 0.22); felt tilt 0.84; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 95.0 min (3500 s): up at the end 82%; parent's help now 0.25 (mean 0.26); felt tilt 0.73; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 100.0 min (3687 s): up at the end 78%; parent's help now 0.21 (mean 0.22); felt tilt 0.72; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 105.0 min (3870 s): up at the end 78%; parent's help now 0.23 (mean 0.26); felt tilt 0.74; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 110.0 min (4052 s): up at the end 70%; parent's help now 0.20 (mean 0.20); felt tilt 0.88; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 115.0 min (4233 s): up at the end 70%; parent's help now 0.23 (mean 0.19); felt tilt 0.87; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 120.0 min (4417 s): up at the end 82%; parent's help now 0.20 (mean 0.21); felt tilt 0.74; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 125.0 min (4603 s): up at the end 72%; parent's help now 0.22 (mean 0.21); felt tilt 0.93; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 130.0 min (4784 s): up at the end 73%; parent's help now 0.24 (mean 0.21); felt tilt 0.83; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 135.0 min (4965 s): up at the end 85%; parent's help now 0.21 (mean 0.24); felt tilt 0.67; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 140.0 min (5146 s): up at the end 78%; parent's help now 0.23 (mean 0.22); felt tilt 0.78; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 145.0 min (5328 s): up at the end 87%; parent's help now 0.20 (mean 0.25); felt tilt 0.69; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 150.0 min (5520 s): up at the end 70%; parent's help now 0.22 (mean 0.21); felt tilt 0.80; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 155.0 min (5704 s): up at the end 82%; parent's help now 0.24 (mean 0.23); felt tilt 0.73; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 160.0 min (5892 s): up at the end 83%; parent's help now 0.21 (mean 0.24); felt tilt 0.70; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 165.0 min (6083 s): up at the end 73%; parent's help now 0.18 (mean 0.21); felt tilt 0.91; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 170.0 min (6269 s): up at the end 63%; parent's help now 0.20 (mean 0.19); felt tilt 0.90; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 175.0 min (6456 s): up at the end 75%; parent's help now 0.23 (mean 0.22); felt tilt 0.91; skill synapses 0.06 of the map
+[dog 1/2, in the G1] G1 balance practice 180.0 min (6641 s): up at the end 82%; parent's help now 0.25 (mean 0.25); felt tilt 0.87; skill synapses 0.07 of the map
+G1 SUPPORT help 0 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 0%; stayed up median 4.17 s; pelvis at the end median 0.06 m
+G1 SUPPORT help 0.25 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 75%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT help 0.5 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT help 0.75 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT help 1 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT brain alone, no wobble, no help (1 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+[dog 1/2, after 30 min of babbling, own reflexes x0.125] set down standing, nothing asked, after 5 s: trunk 0.21 m, feet bearing weight 4/4, upright 0.99
+[dog 1/2, after 30 min of babbling, own reflexes x0.125] move one joint to one end: 14% of the way on average (0% of 24 reach 80%); other joints move 0.160 rad; still standing after 24/24
+[dog 1/2, after 30 min of babbling, own reflexes x0.125] tilt 0.25 rad as asked (roll left/right, nose down/up): +61%, +55%, +88%, +85% of the asked tilt
+[dog 1/2, after 30 min of babbling, own reflexes x0.125] more weight on one foot as asked (its share, before -> after 2 s): FL 26%->15%, FR 26%->27%, RL 24%->29%, RR 24%->39%
+[dog 1/2, after 30 min of babbling, own reflexes x0.125] lift one paw as asked (its force, before -> after 2 s): FL 42->30 N, FR 42->33 N, RL 39->27 N, RR 39->39 N
+[dog 1/2, after 30 min of babbling, own reflexes x0.125] turn as asked (0.5 rad/s for 3 s): left +2%, right -0% of the asked turn
+[dog 1/2, after 30 min of babbling, own reflexes x0.125] lying on its side, nothing asked, after 6 s up on its legs (upright, above 0.16 m, 3-4 feet): 0/8; trunk heights 0.15, 0.15, 0.14, 0.15, 0.14, 0.14, 0.14, 0.15
+  FL_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FL_thigh  range -1.57..+3.49 rad; babbling reached -1.57..+3.49 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FL_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FR_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FR_thigh  range -1.57..+3.49 rad; babbling reached -1.57..+3.49 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FR_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RL_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RL_thigh  range -0.52..+4.54 rad; babbling reached -0.52..+4.54 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RL_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RR_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RR_thigh  range -0.52..+4.54 rad; babbling reached -0.52..+4.54 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RR_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+[dog 1/2] saved this brain as brain_dog1.npz
+[dog 2/2] continuing the saved brain /kaggle/input/notebooks/karang1908/bio-bot-babble-g1balance3/brain_dog2.npz (it has felt 157500 brain steps; skill synapses present)
+[dog 2/2] grew the G1's periphery by copying: 2032 sensory neurons (127 nerves x 16), 370 motor neurons (29 motors), 136910 copied synapses; brain now 9421 neurons. The dog's neurons, wiring and learned parts are unchanged.
+[dog 2/2] restored what it learned in the G1 from /kaggle/input/notebooks/karang1908/bio-bot-babble-g1balance3/brain_dog2.npz
+[dog 2/2, in the G1] G1 balance practice  5.0 min ( 185 s): up at the end 100%; parent's help now 0.27 (mean 0.39); felt tilt 0.32; skill synapses 0.05 of the map
+[dog 2/2, in the G1] G1 balance practice 10.0 min ( 374 s): up at the end 88%; parent's help now 0.18 (mean 0.21); felt tilt 0.60; skill synapses 0.05 of the map
+[dog 2/2, in the G1] G1 balance practice 15.0 min ( 566 s): up at the end 78%; parent's help now 0.16 (mean 0.17); felt tilt 0.85; skill synapses 0.05 of the map
+[dog 2/2, in the G1] G1 balance practice 20.0 min ( 756 s): up at the end 75%; parent's help now 0.18 (mean 0.18); felt tilt 0.86; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 25.0 min ( 946 s): up at the end 83%; parent's help now 0.16 (mean 0.20); felt tilt 0.69; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 30.0 min (1138 s): up at the end 70%; parent's help now 0.18 (mean 0.19); felt tilt 0.84; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 35.0 min (1327 s): up at the end 75%; parent's help now 0.16 (mean 0.16); felt tilt 0.83; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 40.0 min (1514 s): up at the end 77%; parent's help now 0.19 (mean 0.18); felt tilt 0.83; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 45.0 min (1698 s): up at the end 80%; parent's help now 0.17 (mean 0.17); felt tilt 0.72; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 50.0 min (1882 s): up at the end 75%; parent's help now 0.15 (mean 0.17); felt tilt 0.82; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 55.0 min (2069 s): up at the end 75%; parent's help now 0.17 (mean 0.16); felt tilt 0.76; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 60.0 min (2256 s): up at the end 78%; parent's help now 0.19 (mean 0.18); felt tilt 0.80; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 65.0 min (2442 s): up at the end 83%; parent's help now 0.13 (mean 0.16); felt tilt 0.69; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 70.0 min (2632 s): up at the end 77%; parent's help now 0.12 (mean 0.15); felt tilt 0.77; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 75.0 min (2819 s): up at the end 73%; parent's help now 0.14 (mean 0.14); felt tilt 0.79; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 80.0 min (3012 s): up at the end 75%; parent's help now 0.17 (mean 0.17); felt tilt 0.79; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 85.0 min (3203 s): up at the end 82%; parent's help now 0.15 (mean 0.15); felt tilt 0.81; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 90.0 min (3395 s): up at the end 80%; parent's help now 0.14 (mean 0.12); felt tilt 0.73; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 95.0 min (3583 s): up at the end 82%; parent's help now 0.13 (mean 0.14); felt tilt 0.67; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 100.0 min (3776 s): up at the end 75%; parent's help now 0.16 (mean 0.13); felt tilt 0.84; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 105.0 min (3967 s): up at the end 83%; parent's help now 0.14 (mean 0.14); felt tilt 0.75; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 110.0 min (4158 s): up at the end 77%; parent's help now 0.13 (mean 0.14); felt tilt 0.79; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 115.0 min (4347 s): up at the end 78%; parent's help now 0.12 (mean 0.13); felt tilt 0.73; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 120.0 min (4536 s): up at the end 75%; parent's help now 0.14 (mean 0.14); felt tilt 0.83; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 125.0 min (4723 s): up at the end 78%; parent's help now 0.13 (mean 0.16); felt tilt 0.70; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 130.0 min (4911 s): up at the end 78%; parent's help now 0.15 (mean 0.14); felt tilt 0.72; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 135.0 min (5103 s): up at the end 77%; parent's help now 0.11 (mean 0.12); felt tilt 0.74; skill synapses 0.06 of the map
+[dog 2/2, in the G1] G1 balance practice 140.0 min (5289 s): up at the end 68%; parent's help now 0.13 (mean 0.12); felt tilt 0.95; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 145.0 min (5475 s): up at the end 78%; parent's help now 0.12 (mean 0.13); felt tilt 0.72; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 150.0 min (5662 s): up at the end 65%; parent's help now 0.19 (mean 0.14); felt tilt 0.97; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 155.0 min (5849 s): up at the end 83%; parent's help now 0.17 (mean 0.17); felt tilt 0.66; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 160.0 min (6036 s): up at the end 85%; parent's help now 0.12 (mean 0.14); felt tilt 0.61; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 165.0 min (6228 s): up at the end 78%; parent's help now 0.14 (mean 0.14); felt tilt 0.70; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 170.0 min (6415 s): up at the end 80%; parent's help now 0.13 (mean 0.15); felt tilt 0.66; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 175.0 min (6599 s): up at the end 77%; parent's help now 0.12 (mean 0.11); felt tilt 0.75; skill synapses 0.07 of the map
+[dog 2/2, in the G1] G1 balance practice 180.0 min (6781 s): up at the end 75%; parent's help now 0.14 (mean 0.14); felt tilt 0.81; skill synapses 0.07 of the map
+G1 SUPPORT help 0 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 0%; stayed up median 4.79 s; pelvis at the end median 0.06 m
+G1 SUPPORT help 0.25 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 95%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT help 0.5 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT help 0.75 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT help 1 (20 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+G1 SUPPORT brain alone, no wobble, no help (1 lives, 10 s, brain on, reflexes x0.125): up at the end 100%; stayed up median 10.00 s; pelvis at the end median 0.79 m
+[dog 2/2, after 30 min of babbling, own reflexes x0.125] set down standing, nothing asked, after 5 s: trunk 0.19 m, feet bearing weight 4/4, upright 1.00
+[dog 2/2, after 30 min of babbling, own reflexes x0.125] move one joint to one end: 18% of the way on average (0% of 24 reach 80%); other joints move 0.231 rad; still standing after 24/24
+[dog 2/2, after 30 min of babbling, own reflexes x0.125] tilt 0.25 rad as asked (roll left/right, nose down/up): +41%, +29%, +80%, +76% of the asked tilt
+[dog 2/2, after 30 min of babbling, own reflexes x0.125] more weight on one foot as asked (its share, before -> after 2 s): FL 26%->30%, FR 26%->16%, RL 24%->26%, RR 24%->32%
+[dog 2/2, after 30 min of babbling, own reflexes x0.125] lift one paw as asked (its force, before -> after 2 s): FL 42->37 N, FR 42->21 N, RL 39->25 N, RR 39->30 N
+[dog 2/2, after 30 min of babbling, own reflexes x0.125] turn as asked (0.5 rad/s for 3 s): left +10%, right -9% of the asked turn
+[dog 2/2, after 30 min of babbling, own reflexes x0.125] lying on its side, nothing asked, after 6 s up on its legs (upright, above 0.16 m, 3-4 feet): 0/8; trunk heights 0.16, 0.06, 0.15, 0.06, 0.15, 0.06, 0.16, 0.06
+  FL_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FL_thigh  range -1.57..+3.49 rad; babbling reached -1.57..+3.49 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FL_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FR_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FR_thigh  range -1.57..+3.49 rad; babbling reached -1.57..+3.49 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  FR_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RL_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RL_thigh  range -0.52..+4.54 rad; babbling reached -0.52..+4.54 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RL_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RR_hip    range -1.05..+1.05 rad; babbling reached -1.05..+1.05 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RR_thigh  range -0.52..+4.54 rad; babbling reached -0.52..+4.54 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+  RR_calf   range -2.72..-0.84 rad; babbling reached -2.72..-0.84 (0%); limits felt (low/high, steps) 0/0; its motor neurons mapped to it 100%
+[dog 2/2] saved this brain as brain_dog2.npz
+VERDICT babbling: dog 1: body map right joint 100% (direction too 100%), ; dog 2: body map right joint 100% (direction too 100%),  (chance for the map: 8%)
