@@ -1633,11 +1633,12 @@ def skill_score(body, how, r0p0):
     return float(is_up(body))
 
 
-def practice_skills(body, brain, minutes, rng, log, label):
+def practice_skills(body, brain, minutes, rng, log, label, others=None):
     J = len(body.joint)
     brain.reflex_scale = max(float(np.percentile(np.abs(line_scores(brain)), 99)), 1e-12)
     brain.reflex = SKILL_REFLEX
     settle_reflex(body, brain)
+    others = others_setup(brain, others)          # other bodies running beside it (--practice_with)
     if brain.Q is None:
         brain.Q = np.zeros((len(brain.motor), len(brain.sense)))
     map_size = float(np.linalg.norm(brain.map)) / brain.reflex_scale
@@ -1655,6 +1656,7 @@ def practice_skills(body, brain, minutes, rng, log, label):
     for n in range(trials):
         body.reset("stand", rng if SKILL_VARY else None)                  # --skill_vary: set down a little differently
         brain.fresh()
+        others_reset(brain, others)
         targets, kind, how = skill_task(body, brain, rng, levels)
         task = kind
         if SKILL_PER_TASK:                                                # the exact request
@@ -1701,11 +1703,12 @@ def practice_skills(body, brain, minutes, rng, log, label):
             xi = SKILL_NOISE * BABBLE_SIZE * noise
             pre = brain.rates()[brain.sense] - brain.rest_sense
             felt = body.feel()
-            r = brain.step(felt, xi)
+            r = brain.step(felt, xi) if not others else brain.step_multi(*others_inputs(brain, felt, xi, others))
             cmd = brain.command(r)
             if SKILL_VARY:                                                # ...and with the +-0.1 motor wobble
                 cmd = np.clip(cmd + rng.uniform(-0.1, 0.1, J), -1.0, 1.0)
             body.step(cmd)
+            others_move(brain, r, others)
             e *= SKILL_TRACE
             e += np.outer(xi, pre)
             if trial_q:
@@ -2034,6 +2037,37 @@ def multi_step(brain, body, drive, rng, others):
         brain.use(o["name"], keep_v=True)
         Jo = len(o["body"].joint)
         o["body"].step(np.clip(brain.command(r) + o["rng"].uniform(-0.1, 0.1, Jo), -1.0, 1.0))
+    brain.use(active, keep_v=True)
+
+
+def others_list(names, g1_body, fly_body, drone_body):
+    """--multi / --practice_with: the named grown bodies, each with its parent's help (the G1's 0.25)."""
+    if not names:
+        return None
+    grown = {"g1": g1_body, "fly": fly_body, "drone": drone_body}
+    out = [(n, grown[n], G1_MULTI_HELP if n == "g1" else 0.0) for n in str(names).split(",")]
+    if any(b_ is None for _, b_, _ in out):
+        raise SystemExit(f"{names}: every listed body must be grown in this run")
+    return out
+
+
+def others_inputs(brain, felt, drive, others):
+    """Feelings and motor variation of the tested body and every other body, for one shared brain step."""
+    felts, drives = {brain.body_name: felt}, {brain.body_name: drive}
+    for o in others:
+        o["noise"] += BRAIN_DT / BABBLE_TAU * -o["noise"] + np.sqrt(2 * BRAIN_DT / BABBLE_TAU) * o["rng"].standard_normal(len(o["noise"]))
+        felts[o["name"]], drives[o["name"]] = o["body"].feel(), SKILL_NOISE * BABBLE_SIZE * o["noise"]
+    return felts, drives
+
+
+def others_move(brain, r, others):
+    """Each other body moves by its own motor neurons (+-0.1 wobble each)."""
+    if not others:
+        return
+    active = brain.body_name
+    for o in others:
+        brain.use(o["name"], keep_v=True)
+        o["body"].step(np.clip(brain.command(r) + o["rng"].uniform(-0.1, 0.1, len(o["body"].joint)), -1.0, 1.0))
     brain.use(active, keep_v=True)
 
 
@@ -2549,6 +2583,8 @@ def main():
                     help="with --cpg: measure, stage by stage, where the rhythm's signal goes on its way to the joints")
     ap.add_argument("--cpg_feasibility", action="store_true",
                     help="with --cpg: premise check, can random rhythm-to-motor synapses of each size turn the body at all?")
+    ap.add_argument("--practice_with", default="",
+                    help="skill practice with other grown bodies running at the same time, e.g. g1,fly,drone")
     ap.add_argument("--identify", action="store_true",
                     help="probe: can the shared centre's activity tell which body is plugged in?")
     ap.add_argument("--random_core", type=int, default=0,
@@ -2846,7 +2882,8 @@ def main():
         if args.skills:
             before_skills = reflex_tests(body, brain, log, label + ", before skill practice")
             practised = {"before": before_skills,
-                         "history": practice_skills(body, brain, args.skills, np.random.default_rng(3000 + dog), log, label)}
+                         "history": practice_skills(body, brain, args.skills, np.random.default_rng(3000 + dog), log, label,
+                                                    others=others_list(args.practice_with, g1_body, fly_body, drone_body))}
         if args.practice:
             practised = practice(body, brain, args.practice, np.random.default_rng(2000 + dog), log, label,
                                  support=bool(args.support), fair=bool(args.fair_dopamine))
