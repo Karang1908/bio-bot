@@ -32,6 +32,7 @@ import numpy as np
 
 MENAGERIE_URL = "https://github.com/google-deepmind/mujoco_menagerie.git"
 MENAGERIE_COMMIT = "367e3d9884401dcf6f9c27fa69f118992539039f"
+RANDOM_CORE = 0          # --random_core SEED: the connectome's targets shuffled (degree-preserving); 0 = the fly's wiring
 GENOME_DRONE = 20261129  # the drone's wiring (grown after the fly's, 28 Nov)
 GENOME_FLY = 20261128    # the fly's wiring (grown after the G1's, 28 Nov)
 GENOME_G1 = 20261127     # the G1's wiring: which copied neurons it reaches (grown when the humanoid arrives, 27 Nov)
@@ -530,6 +531,9 @@ class Brain:
         self.N = len(role)
         pre, post = core["pre"].astype(np.int64), core["post"].astype(np.int64)
         syn = core["synapses"].astype(np.float64)
+        if RANDOM_CORE:                            # the control brain (Embodiogenesis §2.6): every synapse keeps its
+            post = np.random.default_rng(RANDOM_CORE).permutation(post)   # sender, sign and strength, but reaches a random
+                                                   # target; every neuron keeps its in- and out-degree
         z = np.bincount(post, weights=syn, minlength=self.N) + 1.0      # each neuron: synapse-weighted mean of its inputs
         w = core["sign"].astype(np.float64)[pre] * syn / z[post]
         self.W = sparse.csr_matrix((w * GAIN, (post, pre)), shape=(self.N, self.N))
@@ -2458,7 +2462,7 @@ def cpg_feasibility(body, brain, log, rng, scales=(0.0, 0.01, 0.03, 0.1, 0.3, 0.
 
 
 def main():
-    global BABBLE_TAU, REFLEX_GAINS, TILT_XY_TOO, CTX_WINNER, CTX_GROW, CTX_SIGMA, CTX_SLOW, CTX_LEARN, SKILL_RATE, SKILL_NOISE, SKILL_LIFT, SKILL_MIX, SKILL_PER_TASK, SKILL_LEVEL, SKILL_CURRICULUM, SKILL_MAX, SKILL_LEVEL_JOINTS, CPG_WP, SKILL_VARY, CPG_WP_MEAN, SKILL_NO_Q_TURN, STILL_TURN, ACTIVE_REST, STILL_TRIAL, GROW_NERVES, G1_TRIAL_S
+    global BABBLE_TAU, REFLEX_GAINS, TILT_XY_TOO, CTX_WINNER, CTX_GROW, CTX_SIGMA, CTX_SLOW, CTX_LEARN, SKILL_RATE, SKILL_NOISE, SKILL_LIFT, SKILL_MIX, SKILL_PER_TASK, SKILL_LEVEL, SKILL_CURRICULUM, SKILL_MAX, SKILL_LEVEL_JOINTS, CPG_WP, SKILL_VARY, CPG_WP_MEAN, SKILL_NO_Q_TURN, STILL_TURN, ACTIVE_REST, STILL_TRIAL, GROW_NERVES, G1_TRIAL_S, RANDOM_CORE
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=30.0, help="minutes of babbling per dog")
     ap.add_argument("--dogs", type=int, default=3, help="independent dogs (same genome, own babbling)")
@@ -2492,6 +2496,8 @@ def main():
                     help="with --cpg: measure, stage by stage, where the rhythm's signal goes on its way to the joints")
     ap.add_argument("--cpg_feasibility", action="store_true",
                     help="with --cpg: premise check, can random rhythm-to-motor synapses of each size turn the body at all?")
+    ap.add_argument("--random_core", type=int, default=0,
+                    help="the control brain: shuffle every synapse's target (seed; 0 = the real fly wiring)")
     ap.add_argument("--multi", default="",
                     help="with --turn_eval: other grown bodies plugged in at the same time, e.g. g1,fly,drone")
     ap.add_argument("--grow_drone", action="store_true",
@@ -2589,6 +2595,7 @@ def main():
     STILL_TRIAL = bool(args.still_trial)
     GROW_NERVES = bool(args.accel)
     G1_TRIAL_S = float(args.g1_trial_s)
+    RANDOM_CORE = int(args.random_core)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     ensure_packages()
@@ -2616,7 +2623,8 @@ def main():
                       f"{body.set_speed:g} rad/s, reach up to {body.set_speed * body.leak_s:g} rad)")
     log(f"body: {dict(go2='Go2', g1='G1', fly='fly (flybody x100)', drone='drone (Skydio X2)')[body.kind]}, {len(body.joint)} joints ({', '.join(body.names)}); {where}; {len(body.feel())} nerves; "
         f"physics {body.subs} steps per brain step")
-    log(f"brain: fly connectome, {len(core['role'])} neurons, {len(core['pre'])} connections; it is told nothing about the body")
+    log(f"brain: {'RANDOMLY REWIRED control (seed ' + str(RANDOM_CORE) + '), same neurons, degrees, signs and strengths as the' if RANDOM_CORE else ''} "
+        f"fly connectome, {len(core['role'])} neurons, {len(core['pre'])} connections; it is told nothing about the body")
     if args.g1_stand:
         res = g1_stand_check(body, log, np.random.default_rng(8))
         (out / "g1_stand.json").write_text(json.dumps(res, indent=1))
