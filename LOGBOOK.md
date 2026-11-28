@@ -7411,6 +7411,47 @@ motor copies (4 rotors), 61,502 copied synapses. The brain has 14,385 neurons.
 **Now:** one brain has learned the body maps of four bodies (dog, G1 humanoid, fly, drone). Learning each left every
 earlier body exactly as it was. No drone skills (hover, flight) yet.
 
+### 6.71 Several bodies at once: one brain runs all four, but the others' signals disrupt the dog (28 Nov)
+
+**Owner, 28 Nov:** "lets test out the brain controlling diff bodies at once thing" (and: commit locally, do not push).
+
+**Built (`9800373`, local):**
+- `Brain.step_multi` sums each plugged-in body's input (nerves, motor variation, skill and rhythm synapses, reflexes,
+  each from its own slot) into one shared brain step. Each body's command is read from its own motor neurons.
+- `turn_eval(..., others=...)` / `--multi g1,fly,drone` runs the other bodies beside the dog.
+  - The others are set down every life (G1 with 0.25 help).
+  - Each has its own ±0.1 wobble and motor variation from its own random stream, so the dog's lives are the same
+    lives as when alone.
+  - With no others it is the exact single-body path.
+
+**Test `babble-multi1`:** the dronegrowB brains (all four bodies grown), seeds 9100+. Compared with dronegrowB's
+dog-alone evaluation on the same lives.
+
+**The others meanwhile (330 lives each):** G1 up at the end 98–99% (0.25 help); fly 97%; drone 100% (idle on the ground,
+not informative).
+
+**The dog:**
+
+| | dog 1 brain alone → with 3 others | dog 2 brain alone → with 3 others |
+|---|---|---|
+| nothing asked: drift, up | +1%, 97% → +7%, **53%** | +9%, 93% → +26%, **3%** |
+| turn caused, L / R | +26 / +36% → +18 / +27% (−1.7 / −2.0 SE) | +17 / +24% → +18 / +20% (n.s.) |
+| tilt roll L / roll R | +73 / +100% → +120 / **−76%** (+1.9 / −6.1 SE) | +41 / +48% → **−56** / +74% (−10.3 / +3.1 SE) |
+| tilt nose down / up | +70 / +80% → +45 / +51% (−2.4 / −3.0 SE) | +56 / +58% → **−75** / +103% (−11.0 / +4.8 SE) |
+
+**Verified:**
+- One brain can run four bodies at once, and the others stay up at their solo rates.
+- Large interference on the dog: with dog 2's brain the dog stays up in only 3% of lives, and tilt reverses in several
+  directions.
+
+**Believed (not measured):** the other bodies' sensory copies feed the shared central brain, which also drives the
+dog's motor neurons. The dog's skills were learned without that background.
+
+**Next questions (the owner decides):**
+1. Which body causes the interference? Plug in one at a time.
+2. Practise the dog with the others running, so its skills learn the background.
+3. A learned gate (attention) on which body's periphery reaches the centre.
+
 ## 7. Open problems and next steps
 
 **Superseded 2 Nov:** the current plan and gates are in `Embodiogenesis.md` §6 (Phase 0: sparse engine,
