@@ -39,7 +39,7 @@ GENOME_G1 = 20261127     # the G1's wiring: which copied neurons it reaches (gro
 COPY_NOISE = 0.1         # a copied neuron's synapses: the template's, each x (1 + 0.1 N(0,1)), clipped to keep its sign
 SLOT_KEYS = ("sense", "motor", "drives", "push", "n_motors", "fibre_neuron", "fibre_gain", "fibre_col", "intention",
              "mean", "var", "seen", "map", "Q", "Qc", "rest_sense", "rest_mean", "rest_baseline", "motor_baseline",
-             "reflex_scale", "turn_line", "walk_line", "cpg_f", "R", "reflex_cols")
+             "reflex_scale", "turn_line", "walk_line", "cpg_f", "R", "reflex_cols", "input_gain")
 GENOME = 20261117        # the body's fixed wiring to the brain (which neuron drives which motor, which nerve goes where)
 BRAIN_DT = 0.02          # s: the brain updates 50 times a second
 ALPHA = 0.5              # how far a neuron moves toward its input each step (a 40 ms membrane time constant)
@@ -55,6 +55,7 @@ POSES = ("stand", "belly", "left_side", "right_side")
 FOOT_LOADED_N = 5.0      # N: a foot counts as bearing weight above this (the dog weighs ~150 N)
 G1_SET_SPEED = 4.0       # rad/s: the G1's set-point speed inside grown-brain runs. It was the unset default (4) in every
                          # G1 learning run (g1babble1 .. g1balance4); --body g1 runs used --set_speed (9). §6.68
+MULTI_GATE = 1.0         # --multi_gate: how strongly the other bodies' senses enter the brain while several run at once
 G1_MULTI_HELP = 0.25     # the G1's parent's help while several bodies run at once (it stays up ~90% there, §6.66)
 G1_TRIAL_S = 2.0         # s: a G1 balance trial (--g1_trial_s). Unhelped it falls in ~2 s, so a 2 s trial counted a
                          # fall already under way as a success (g1balance1, §6.63)
@@ -747,7 +748,8 @@ class Brain:
             self.prev_z = z
         zf = self.zscore(felt) + self.intention
         I = np.zeros(self.N)
-        np.add.at(I, self.fibre_neuron.ravel(), (self.fibre_gain * zf[:, None]).ravel())
+        gain = 1.0 if getattr(self, "input_gain", None) is None else self.input_gain   # attention: how strongly this
+        np.add.at(I, self.fibre_neuron.ravel(), (gain * self.fibre_gain * zf[:, None]).ravel())   # body's senses enter
         I[self.motor] += motor_drive
         if self.cpg is not None and self.turn_line is not None:          # driven by its own request to turn
             want = -self.intention[self.turn_line]
@@ -1997,7 +1999,8 @@ def others_setup(brain, others):
     out = []
     for k, (name, body, help_) in enumerate(others):
         brain.use(name)
-        settle_reflex(body, brain)
+        brain.input_gain = MULTI_GATE                                      # attention to the other bodies' senses
+        settle_reflex(body, brain)                                         # (before settling: rest is felt at that gain)
         out.append({"name": name, "body": body, "help": help_, "rng": np.random.default_rng(9900 + k),
                     "noise": np.zeros(len(brain.motor)), "up": []})
     brain.use(active)
@@ -2549,7 +2552,7 @@ def cpg_feasibility(body, brain, log, rng, scales=(0.0, 0.01, 0.03, 0.1, 0.3, 0.
 
 
 def main():
-    global BABBLE_TAU, REFLEX_GAINS, TILT_XY_TOO, CTX_WINNER, CTX_GROW, CTX_SIGMA, CTX_SLOW, CTX_LEARN, SKILL_RATE, SKILL_NOISE, SKILL_LIFT, SKILL_MIX, SKILL_PER_TASK, SKILL_LEVEL, SKILL_CURRICULUM, SKILL_MAX, SKILL_LEVEL_JOINTS, CPG_WP, SKILL_VARY, CPG_WP_MEAN, SKILL_NO_Q_TURN, STILL_TURN, ACTIVE_REST, STILL_TRIAL, GROW_NERVES, G1_TRIAL_S, RANDOM_CORE
+    global BABBLE_TAU, REFLEX_GAINS, TILT_XY_TOO, CTX_WINNER, CTX_GROW, CTX_SIGMA, CTX_SLOW, CTX_LEARN, SKILL_RATE, SKILL_NOISE, SKILL_LIFT, SKILL_MIX, SKILL_PER_TASK, SKILL_LEVEL, SKILL_CURRICULUM, SKILL_MAX, SKILL_LEVEL_JOINTS, CPG_WP, SKILL_VARY, CPG_WP_MEAN, SKILL_NO_Q_TURN, STILL_TURN, ACTIVE_REST, STILL_TRIAL, GROW_NERVES, G1_TRIAL_S, RANDOM_CORE, MULTI_GATE
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=30.0, help="minutes of babbling per dog")
     ap.add_argument("--dogs", type=int, default=3, help="independent dogs (same genome, own babbling)")
@@ -2583,6 +2586,8 @@ def main():
                     help="with --cpg: measure, stage by stage, where the rhythm's signal goes on its way to the joints")
     ap.add_argument("--cpg_feasibility", action="store_true",
                     help="with --cpg: premise check, can random rhythm-to-motor synapses of each size turn the body at all?")
+    ap.add_argument("--multi_gate", type=float, default=1.0,
+                    help="attention: gain on the other bodies' sensory input while several run at once (1 = full)")
     ap.add_argument("--practice_with", default="",
                     help="skill practice with other grown bodies running at the same time, e.g. g1,fly,drone")
     ap.add_argument("--identify", action="store_true",
@@ -2687,6 +2692,7 @@ def main():
     GROW_NERVES = bool(args.accel)
     G1_TRIAL_S = float(args.g1_trial_s)
     RANDOM_CORE = int(args.random_core)
+    MULTI_GATE = float(args.multi_gate)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     ensure_packages()
