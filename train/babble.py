@@ -54,6 +54,7 @@ POSES = ("stand", "belly", "left_side", "right_side")
 FOOT_LOADED_N = 5.0      # N: a foot counts as bearing weight above this (the dog weighs ~150 N)
 G1_SET_SPEED = 4.0       # rad/s: the G1's set-point speed inside grown-brain runs. It was the unset default (4) in every
                          # G1 learning run (g1babble1 .. g1balance4); --body g1 runs used --set_speed (9). §6.68
+G1_MULTI_HELP = 0.25     # the G1's parent's help while several bodies run at once (it stays up ~90% there, §6.66)
 G1_TRIAL_S = 2.0         # s: a G1 balance trial (--g1_trial_s). Unhelped it falls in ~2 s, so a 2 s trial counted a
                          # fall already under way as a success (g1balance1, §6.63)
 G1_HELP_START = 0.5      # balance practice starts with the parent carrying half (it always stays up at 0.5, §6.62)
@@ -631,8 +632,9 @@ class Brain:
         self.grown = getattr(self, "grown", []) + [(name, n_s, n_m, int(len(vals)))]
         return n_s, n_m, int(len(vals))
 
-    def use(self, name):
-        """Plug the brain into this body: its own neurons, wiring and learned parts become the active ones."""
+    def use(self, name, keep_v=False):
+        """Plug the brain into this body: its own neurons, wiring and learned parts become the active ones. keep_v: a
+        switch within one moment (several bodies at once), so the brain's activity is kept."""
         if name == self.body_name:
             return
         if self.slots is None or name not in self.slots:
@@ -641,7 +643,8 @@ class Brain:
         for k, v in self.slots[name].items():
             setattr(self, k, v)
         self.body_name = name
-        self.v[:] = 0.0
+        if not keep_v:
+            self.v[:] = 0.0
 
     def cpg_step(self, drive):
         u, a = self.cpg["u"], self.cpg["a"]
@@ -709,6 +712,22 @@ class Brain:
         return np.clip((felt - self.mean) / np.sqrt(self.var + 1e-6), -4.0, 4.0)
 
     def step(self, felt, motor_drive):
+        I = self.body_input(felt, motor_drive)
+        return self.integrate(I)
+
+    def step_multi(self, felt_by_body, drive_by_body):
+        """Several bodies plugged in at once: each body's nerves, skills and reflexes feed the one shared brain, which
+        then moves once. Returns the rates; read each body's command with use(name, keep_v=True) + command(r)."""
+        active = self.body_name
+        I = np.zeros(self.N)
+        for name, felt in felt_by_body.items():
+            self.use(name, keep_v=True)
+            I += self.body_input(felt, drive_by_body[name])
+        self.use(active, keep_v=True)
+        return self.integrate(I)
+
+    def body_input(self, felt, motor_drive):
+        """What the plugged-in body (the active slot) sends into the brain this step."""
         if self.adapting:
             self.seen += 1
             a = max(1.0 / self.seen, 0.002)                              # adapts within ~10 s
@@ -750,10 +769,14 @@ class Brain:
             else:
                 c = self.reflex_cols
                 I[self.motor] -= self.reflex / self.reflex_scale * (Wr[:, c] @ change[c])
+        return I
+
+    def integrate(self, I):
+        """The shared brain moves one step under the summed input."""
         if self.adapt_g:
             if self.adapt is None:
                 self.adapt = np.zeros(self.N)
-            I -= self.adapt_g * self.adapt
+            I = I - self.adapt_g * self.adapt
         self.v += ALPHA * (-self.v + self.W @ self.rates() + I)
         r = self.rates()
         if self.adapt_g:
@@ -1905,7 +1928,65 @@ def cpg_check(brain, log, seconds=10.0):
     return rate, share, silent
 
 
-def turn_eval(body, brain, log, rng, lives=30, seconds=3.0):
+def others_setup(brain, others):
+    """Several bodies at once: the other bodies plugged in beside the tested one (each settled at rest once, with its
+    own random stream so the tested body's lives stay the same lives)."""
+    if not others:
+        return None
+    active = brain.body_name
+    out = []
+    for k, (name, body, help_) in enumerate(others):
+        brain.use(name)
+        settle_reflex(body, brain)
+        out.append({"name": name, "body": body, "help": help_, "rng": np.random.default_rng(9900 + k),
+                    "noise": np.zeros(len(brain.motor)), "up": []})
+    brain.use(active)
+    return out
+
+
+def others_reset(brain, others):
+    """A new life for every other body too: set down standing, the brain fresh for it."""
+    if not others:
+        return
+    active = brain.body_name
+    for o in others:
+        brain.use(o["name"], keep_v=True)
+        o["body"].reset("stand")
+        o["body"].support = o["help"]
+        brain.fresh()
+        o["noise"][:] = 0.0
+    brain.use(active, keep_v=True)
+
+
+def multi_step(brain, body, drive, rng, others):
+    """One moment: the tested body and every other body feel, the one brain moves, each body moves (+-0.1 wobble each).
+    With no other bodies this is exactly the single-body step."""
+    J = len(body.joint)
+    if not others:
+        r = brain.step(body.feel(), drive)
+        body.step(np.clip(brain.command(r) + rng.uniform(-0.1, 0.1, J), -1.0, 1.0))
+        return
+    active = brain.body_name
+    felts, drives = {active: body.feel()}, {active: drive}
+    for o in others:
+        o["noise"] += BRAIN_DT / BABBLE_TAU * -o["noise"] + np.sqrt(2 * BRAIN_DT / BABBLE_TAU) * o["rng"].standard_normal(len(o["noise"]))
+        felts[o["name"]], drives[o["name"]] = o["body"].feel(), SKILL_NOISE * BABBLE_SIZE * o["noise"]
+    r = brain.step_multi(felts, drives)
+    body.step(np.clip(brain.command(r) + rng.uniform(-0.1, 0.1, J), -1.0, 1.0))
+    for o in others:
+        brain.use(o["name"], keep_v=True)
+        Jo = len(o["body"].joint)
+        o["body"].step(np.clip(brain.command(r) + o["rng"].uniform(-0.1, 0.1, Jo), -1.0, 1.0))
+    brain.use(active, keep_v=True)
+
+
+def others_note(others):
+    if others:
+        for o in others:
+            o["up"].append(is_up(o["body"]))
+
+
+def turn_eval(body, brain, log, rng, lives=30, seconds=3.0, others=None):
     """Promotion check for turning, on fresh lives (seeds never used in practice): each life is set down standing with
     its joints a little different (the reset's own +-0.2 rad), runs with the standing motor wobble (+-0.1 on each
     command, AGENTS.md) on top of the practice-level motor variation, and is asked to turn left or right for 3 s.
@@ -1917,6 +1998,7 @@ def turn_eval(body, brain, log, rng, lives=30, seconds=3.0):
     brain.reflex_scale = max(float(np.percentile(np.abs(line_scores(brain)), 99)), 1e-12)
     brain.reflex = SKILL_REFLEX
     settle_reflex(body, brain)
+    others = others_setup(brain, others)
     kept = brain.Qc.copy()
     rand = rng.standard_normal(kept.shape)
     for c in (slice(0, CPG_N), slice(CPG_N, 2 * CPG_N)):
@@ -1931,17 +2013,18 @@ def turn_eval(body, brain, log, rng, lives=30, seconds=3.0):
             for _ in range(lives):
                 body.reset("stand", rng)
                 brain.fresh()
+                others_reset(brain, others)
                 brain.intention[4 * J + 9] = -(rate - brain.mean[4 * J + 9]) / np.sqrt(brain.var[4 * J + 9] + 1e-6)
                 y0 = body.yaw()
                 noise = np.zeros(len(brain.motor))
                 for _ in range(int(seconds / BRAIN_DT)):
                     noise += BRAIN_DT / BABBLE_TAU * -noise + np.sqrt(2 * BRAIN_DT / BABBLE_TAU) * rng.standard_normal(len(noise))
-                    r = brain.step(body.feel(), SKILL_NOISE * BABBLE_SIZE * noise)
-                    body.step(np.clip(brain.command(r) + rng.uniform(-0.1, 0.1, J), -1.0, 1.0))
+                    multi_step(brain, body, SKILL_NOISE * BABBLE_SIZE * noise, rng, others)
                 brain.intention[:] = 0.0
                 dy = (body.yaw() - y0 + np.pi) % (2 * np.pi) - np.pi
                 sh.append(float(dy / (rate * seconds)))
                 up.append(is_up(body))
+                others_note(others)
             sh, up = np.array(sh), np.array(up)
             k = int(((sh >= 0.3) & up).sum())
             res[side] = {"share": sh.tolist(), "up": up.tolist(), "mean": float(sh.mean()),
@@ -1955,15 +2038,16 @@ def turn_eval(body, brain, log, rng, lives=30, seconds=3.0):
     for _ in range(lives):
         body.reset("stand", rng)
         brain.fresh()
+        others_reset(brain, others)
         y0 = body.yaw()
         noise = np.zeros(len(brain.motor))
         for _ in range(int(seconds / BRAIN_DT)):
             noise += BRAIN_DT / BABBLE_TAU * -noise + np.sqrt(2 * BRAIN_DT / BABBLE_TAU) * rng.standard_normal(len(noise))
-            r = brain.step(body.feel(), SKILL_NOISE * BABBLE_SIZE * noise)
-            body.step(np.clip(brain.command(r) + rng.uniform(-0.1, 0.1, J), -1.0, 1.0))
+            multi_step(brain, body, SKILL_NOISE * BABBLE_SIZE * noise, rng, others)
         dy = (body.yaw() - y0 + np.pi) % (2 * np.pi) - np.pi
         drift.append(float(dy / (TURN_RATE * seconds)))
         up.append(is_up(body))
+        others_note(others)
     drift, up = np.array(drift), np.array(up)
     out["nothing asked"] = {"drift_share_of_left_turn": drift.tolist(), "up": up.tolist(), "mean": float(drift.mean()),
                             "se": float(drift.std(ddof=1) / np.sqrt(len(drift))), "up_frac": float(up.mean())}
@@ -1979,18 +2063,19 @@ def turn_eval(body, brain, log, rng, lives=30, seconds=3.0):
                 for _ in range(lives):
                     body.reset("stand", rng)
                     brain.fresh()
+                    others_reset(brain, others)
                     if sign:
                         brain.intention[wl] = -(WALK_ACC * sign - brain.mean[wl]) / np.sqrt(brain.var[wl] + 1e-6)
                     p0, y0 = body.d.qpos[:2].copy(), body.yaw()
                     noise = np.zeros(len(brain.motor))
                     for _ in range(int(seconds / BRAIN_DT)):
                         noise += BRAIN_DT / BABBLE_TAU * -noise + np.sqrt(2 * BRAIN_DT / BABBLE_TAU) * rng.standard_normal(len(noise))
-                        r = brain.step(body.feel(), SKILL_NOISE * BABBLE_SIZE * noise)
-                        body.step(np.clip(brain.command(r) + rng.uniform(-0.1, 0.1, J), -1.0, 1.0))
+                        multi_step(brain, body, SKILL_NOISE * BABBLE_SIZE * noise, rng, others)
                     brain.intention[:] = 0.0
                     fwd = float((body.d.qpos[:2] - p0) @ np.array([np.cos(y0), np.sin(y0)]))
                     sh.append(fwd / (WALK_V * seconds))                   # + is forward, as a share of the asked walk
                     up.append(is_up(body))
+                    others_note(others)
                 sh, up = np.array(sh), np.array(up)
                 res[side] = {"share_forward": sh.tolist(), "up": up.tolist(), "mean": float(sh.mean()),
                              "se": float(sh.std(ddof=1) / np.sqrt(len(sh))), "up_frac": float(up.mean())}
@@ -2009,21 +2094,26 @@ def turn_eval(body, brain, log, rng, lives=30, seconds=3.0):
         for _ in range(lives):
             body.reset("stand", rng)
             brain.fresh()
+            others_reset(brain, others)
             t0 = np.array(body.tilt())
             for l, gv in zip(grav.tolist(), g.tolist()):
                 brain.intention[l] = -(gv - brain.mean[l]) / np.sqrt(brain.var[l] + 1e-6)
             noise = np.zeros(len(brain.motor))
             for _ in range(int(2.0 / BRAIN_DT)):
                 noise += BRAIN_DT / BABBLE_TAU * -noise + np.sqrt(2 * BRAIN_DT / BABBLE_TAU) * rng.standard_normal(len(noise))
-                r = brain.step(body.feel(), SKILL_NOISE * BABBLE_SIZE * noise)
-                body.step(np.clip(brain.command(r) + rng.uniform(-0.1, 0.1, J), -1.0, 1.0))
+                multi_step(brain, body, SKILL_NOISE * BABBLE_SIZE * noise, rng, others)
             brain.intention[:] = 0.0
             sh.append(float((np.array(body.tilt()) - t0) @ want / (want @ want)))
             up.append(is_up(body))
+            others_note(others)
         sh, up = np.array(sh), np.array(up)
         tilt[name] = {"share": sh.tolist(), "up": up.tolist(), "mean": float(sh.mean()),
                       "se": float(sh.std(ddof=1) / np.sqrt(len(sh))), "up_frac": float(up.mean())}
     out["tilt"] = tilt
+    if others:                                                            # how the other bodies fared meanwhile
+        out["others"] = {o["name"]: {"up": o["up"], "up_frac": float(np.mean(o["up"]))} for o in others}
+        log("TURN EVAL other bodies plugged in at the same time (all lives above): " + "; ".join(
+            f"{o['name']} up at the end {np.mean(o['up']):.0%} of {len(o['up'])} lives (help {o['help']:g})" for o in others))
     log(f"TURN EVAL retention, tilt 0.25 rad as asked ({lives} fresh lives each, same conditions): "
         + "; ".join(f"{n} {t['mean']:+.0%} +- {t['se']:.0%}, up {t['up_frac']:.0%}" for n, t in tilt.items()))
     brain.reflex = 0.0
@@ -2402,6 +2492,8 @@ def main():
                     help="with --cpg: measure, stage by stage, where the rhythm's signal goes on its way to the joints")
     ap.add_argument("--cpg_feasibility", action="store_true",
                     help="with --cpg: premise check, can random rhythm-to-motor synapses of each size turn the body at all?")
+    ap.add_argument("--multi", default="",
+                    help="with --turn_eval: other grown bodies plugged in at the same time, e.g. g1,fly,drone")
     ap.add_argument("--grow_drone", action="store_true",
                     help="with --grow_g1 --grow_fly: grow the drone's own sensory and motor neurons by copying, after the fly's")
     ap.add_argument("--drone_babble", type=float, default=0.0, help="with --grow_drone: minutes of babbling in the drone")
@@ -2662,7 +2754,13 @@ def main():
             practised = {"drift_diag": drift_diag(body, brain, log, np.random.default_rng(int(args.eval_seed) + dog))}
             args.skills = 0.0
         if args.cpg and args.turn_eval:
-            practised = {"turn_eval": turn_eval(body, brain, log, np.random.default_rng(int(args.eval_seed) + dog))}
+            multi = None
+            if args.multi:                                                # several bodies at once
+                grown = {"g1": g1_body, "fly": fly_body, "drone": drone_body}
+                multi = [(n, grown[n], G1_MULTI_HELP if n == "g1" else 0.0) for n in str(args.multi).split(",")]
+                if any(b_ is None for _, b_, _ in multi):
+                    raise SystemExit(f"--multi {args.multi}: every listed body must be grown in this run")
+            practised = {"turn_eval": turn_eval(body, brain, log, np.random.default_rng(int(args.eval_seed) + dog), others=multi)}
             args.skills = 0.0
         if args.cpg and args.cpg_trace:
             practised = {"cpg_trace": {f"{sz:g}": cpg_trace(body, brain, log, np.random.default_rng(6100 + dog), size=sz)
