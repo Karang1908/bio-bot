@@ -7452,6 +7452,43 @@ dog's motor neurons. The dog's skills were learned without that background.
 2. Practise the dog with the others running, so its skills learn the background.
 3. A learned gate (attention) on which body's periphery reaches the centre.
 
+### 6.72 Which body interferes, and can the centre tell the bodies apart? (28 Nov)
+
+**Owner, 28 Nov:** "yes do it, do all of it" (the experiment list after CHECK-BETA). Commits are local only.
+
+**1a. One other body at a time** (`babble-multi-{drone,g1}`; fly pending): dronegrowB brains, `--multi <one body>`,
+seeds 9100+. Compared with the dog alone on the same lives (dronegrowB).
+
+| other body | dog 1 brain: up (nothing asked); tilt roll L / R / nose down / up | dog 2 brain: up; tilt |
+|---|---|---|
+| none (alone) | 97%; +73 / +100 / +70 / +80% | 93%; +41 / +48 / +56 / +58% |
+| drone | 97%; +72 / +100 / +66 / +81% (all within 0.5 SE) | 97%; +40 / +48 / +53 / +60% (within 0.3 SE) |
+| G1 (0.25 help) | **83%**; +91 / **+9** / +57 / +72% (roll R −3.5 SE) | **50%**; **+24** / +45 / +34 / **+78%** (−2.6, +2.2 SE) |
+| all three (§6.71) | 53% | 3% |
+
+- Turning on request is barely affected by either body.
+- **The drone causes no measurable interference; the G1 causes much of it.** The fly is pending.
+
+**2. Identification probe** (`ff9b14e`, `--identify`, `babble-identify1`): CHECK-BETA brains. Mean rates of the 5,430
+central neurons (the fly's own neurons, neither sensory nor motor) per 3 s standing life in each body. Nearest centroid
+on held-out lives (10 per body).
+- **100% correct for both brains** (40 of 40; chance 25%).
+- Caveat stated before the run: each body enters the centre through different copied neurons, so this is largely by
+  construction. It shows the information is in the centre, not that the brain uses it.
+- **Centred cosine similarity of the bodies' central patterns (dog 1 / dog 2 brain):**
+  - dog–drone **+0.66 / +0.73**; G1–fly **+0.51 / +0.56**;
+  - dog–G1 −0.74 / −0.80; dog–fly −0.73 / −0.77; fly–drone −0.88 / −0.87.
+- **Hypothesis (not measured):** a body that drives the centre away from the dog's state interferes with the dog.
+  The drone's pattern resembles the dog's and it did not interfere; the G1's is opposite and it did. Input size
+  (2,032 / 3,824 vs 400 sensory copies) may also matter.
+
+**Running:**
+- `babble-multi-fly` (1a).
+- `babble-scratch-fly` / `babble-scratch-random` (experiment 5: the fly wiring vs a degree-preserving random rewiring
+  (`--random_core 777`), each learning all four bodies from scratch).
+- **1b A/B:** `babble-pw-alone` / `babble-pw-others`, the dog practising 90 min alone vs with the G1, fly and drone
+  running (`--practice_with`). Both will then be evaluated with all four running.
+
 ## 7. Open problems and next steps
 
 **Superseded 2 Nov:** the current plan and gates are in `Embodiogenesis.md` §6 (Phase 0: sparse engine,
