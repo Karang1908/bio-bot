@@ -7492,6 +7492,46 @@ on held-out lives (10 per body).
 - **1b A/B:** `babble-pw-alone` / `babble-pw-others`, the dog practising 90 min alone vs with the G1, fly and drone
   running (`--practice_with`). Both will then be evaluated with all four running.
 
+### 6.73 Attention: dimming the other bodies' senses protects the dog; random wiring learns body maps as fast (28 Nov)
+
+**1c. Attention gate** (`68060a4`, `--multi_gate`): a gain on the *sensory* input of the other bodies while several
+run at once. Their motor control is untouched; the gate is set before they settle; gain 1 is the exact old path.
+`babble-multi-gate25`: dronegrowB brains, `--multi g1,fly,drone --multi_gate 0.25`, seeds 9100+ (the same lives as
+§6.71).
+
+| all three others running | dog alone | gate 1 (§6.71) | **gate 0.25** |
+|---|---|---|---|
+| dog 1 brain: up, nothing asked | 97% | 53% | **80%** |
+| dog 2 brain: up, nothing asked | 93% | 3% | **73%** |
+| dog 1 tilt roll L / R / down / up | +73 / +100 / +70 / +80% | +120 / −76 / +45 / +51% | **+83 / +47 / +57 / +76%** (−1.9 SE worst) |
+| dog 2 tilt | +41 / +48 / +56 / +58% | −56 / +74 / −75 / +103% | **+40 / +27 / +49 / +70%** (roll R −3.5 SE) |
+| dog turn caused L / R | 26 / 36%, 17 / 24% | 18 / 27%, 18 / 20% | 25 / 29%, 17 / 25% |
+| others up meanwhile | — | G1 98–99%, fly 97% | G1 95–97%, **fly 80–85%** |
+
+**Results:**
+- The interference travels mainly through the other bodies' sensory input into the shared centre. Dimming it to a
+  quarter recovers most of the dog's standing and tilt.
+- **It is a trade-off:** the dimmed bodies get somewhat worse (fly 97% → 80–85%), like divided attention.
+- Not fully fixed (dog up 73–80% vs 93–97% alone; dog 2's roll right still low).
+
+**Next for attention:**
+- A sweep (0.5, 0.1).
+- A gate that is not fixed: full gain on the body being asked to do something, lower on the others, or a gain learned
+  by reward.
+
+**5. Control brain, first half** (`1963046`, `--random_core 777`, `babble-scratch-random`): a degree-preserving random
+rewiring (every synapse keeps its sender, sign and strength; targets shuffled), from scratch through the same
+pipeline (30 min dog babbling with held set-downs, then fly, drone and G1 30 min each).
+- Body maps (right joint and direction; both brains):
+  - **dog** 94% at 5 min, 99–100% by 10–20 min;
+  - **fly** 100% at 5 min;
+  - **drone** 83–84% → 96% → 100% by 20 min;
+  - **G1** 99–100% at 5 min.
+- About as fast as the fly-wired brain did when resumed (§6.60, §6.69, §6.70). The fly-wired run from scratch
+  (`babble-scratch-fly`) is still running for the exact comparison.
+- **If it matches:** body-map learning does not depend on the fly's wiring (Hebbian maps form with any wiring of this
+  size), so the wiring's value must be tested on skills (tilt, balance, turning), the expensive comparison.
+
 ## 7. Open problems and next steps
 
 **Superseded 2 Nov:** the current plan and gates are in `Embodiogenesis.md` §6 (Phase 0: sparse engine,
