@@ -214,6 +214,8 @@ Gotchas measured on 27–28 Sep 2026:
 - A free account runs at most 2 batch GPU jobs at once ("Maximum batch GPU session count of 2 reached"). A cancelled or
   replaced job can hold a slot for a while. `push --job <name>` runs one script as separate jobs side by side, and
   `push --machine NvidiaTeslaP100` uses the P100 queue instead of the default 2× T4.
+- CPU jobs (`--machine CPU`) are limited to 5 at once ("Maximum batch CPU session count of 5 reached", seen 28 Nov 2026);
+  the push is refused, not queued.
 - Kaggle keeps a job's log to itself until the job ends, so a long job cannot be checked mid-run. The baby curriculum
   (`train/baby_dog.py`) therefore runs as short stages, each ending with its own verdict. Brains move between stages
   through the private dataset `bio-bot-brains` (`upload`, then `push --dataset bio-bot-brains`).
