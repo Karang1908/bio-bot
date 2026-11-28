@@ -7456,7 +7456,7 @@ dog's motor neurons. The dog's skills were learned without that background.
 
 **Owner, 28 Nov:** "yes do it, do all of it" (the experiment list after CHECK-BETA). Commits are local only.
 
-**1a. One other body at a time** (`babble-multi-{drone,g1}`; fly pending): dronegrowB brains, `--multi <one body>`,
+**1a. One other body at a time** (`babble-multi-{drone,g1,fly}`): dronegrowB brains, `--multi <one body>`,
 seeds 9100+. Compared with the dog alone on the same lives (dronegrowB).
 
 | other body | dog 1 brain: up (nothing asked); tilt roll L / R / nose down / up | dog 2 brain: up; tilt |
@@ -7464,10 +7464,14 @@ seeds 9100+. Compared with the dog alone on the same lives (dronegrowB).
 | none (alone) | 97%; +73 / +100 / +70 / +80% | 93%; +41 / +48 / +56 / +58% |
 | drone | 97%; +72 / +100 / +66 / +81% (all within 0.5 SE) | 97%; +40 / +48 / +53 / +60% (within 0.3 SE) |
 | G1 (0.25 help) | **83%**; +91 / **+9** / +57 / +72% (roll R −3.5 SE) | **50%**; **+24** / +45 / +34 / **+78%** (−2.6, +2.2 SE) |
+| fly | **83%**; +91 / +34 / +56 / +71% (roll R −2.5 SE) | **50%**; +22 / +37 / +32 / **+87%** (−2.6, +3.7 SE) |
 | all three (§6.71) | 53% | 3% |
 
 - Turning on request is barely affected by either body.
-- **The drone causes no measurable interference; the G1 causes much of it.** The fly is pending.
+- **The drone causes no measurable interference. The G1 and the fly each cause a similar, substantial share, and all
+  three together are far worse** (`babble-multi-fly`: the fly stays up 96–99% meanwhile).
+- The identical "up" numbers with the G1 and with the fly (25 and 15 of 30 lives) are believed to be coincidence: the
+  tilts differ.
 
 **2. Identification probe** (`ff9b14e`, `--identify`, `babble-identify1`): CHECK-BETA brains. Mean rates of the 5,430
 central neurons (the fly's own neurons, neither sensory nor motor) per 3 s standing life in each body. Nearest centroid
@@ -7483,7 +7487,6 @@ on held-out lives (10 per body).
   (2,032 / 3,824 vs 400 sensory copies) may also matter.
 
 **Running:**
-- `babble-multi-fly` (1a).
 - `babble-scratch-fly` / `babble-scratch-random` (experiment 5: the fly wiring vs a degree-preserving random rewiring
   (`--random_core 777`), each learning all four bodies from scratch).
 - **1b A/B:** `babble-pw-alone` / `babble-pw-others`, the dog practising 90 min alone vs with the G1, fly and drone
