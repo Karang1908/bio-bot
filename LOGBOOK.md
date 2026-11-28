@@ -7556,6 +7556,20 @@ pipeline (30 min dog babbling with held set-downs, then fly, drone and G1 30 min
   identical settings (`babble-skills-flywired`; the random-wired arm launches when a slot frees). Saved brains now
   record their wiring (`core_seed`) and refuse to continue on different wiring.
 
+### 6.74 Transfer between bodies is impossible in the current design (reasoned from the code, 28 Nov)
+
+Experiment 3 asked whether a skill learned in one body speeds up learning in another. From the code, before spending
+compute:
+- Everything that learns is per body: the body map (`map`), the skill synapses (`Q`), the rhythm synapses (`Qc`) and
+  the sense calibration all live in that body's slot.
+- The shared centre, the fly connectome `W`, is **fixed**; no learning rule touches it. The pattern generator's own
+  dynamics are fixed too.
+- So nothing the dog learns lands anywhere another body uses. A transfer test would return zero by construction.
+
+**Consequence:** transfer, a learned (rather than set) attention, and possibly a fly-wiring advantage in skills all need
+**plasticity in the shared centre**. That is Embodiogenesis Phase 2 (§2.3: connections that form and are pruned;
+§2.4: new neurons by copying), not built yet. This is the next architectural step after the running experiments.
+
 ## 7. Open problems and next steps
 
 **Superseded 2 Nov:** the current plan and gates are in `Embodiogenesis.md` §6 (Phase 0: sparse engine,
