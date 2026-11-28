@@ -7570,6 +7570,56 @@ compute:
 **plasticity in the shared centre**. That is Embodiogenesis Phase 2 (§2.3: connections that form and are pruned;
 §2.4: new neurons by copying), not built yet. This is the next architectural step after the running experiments.
 
+### 6.75 Novelty check: a literature search (28 Nov)
+
+**Owner, 28 Nov:** "do it, do the search." A web search of the closest work, with the key pages read. Not exhaustive; one
+page could not be read.
+
+**Connectome drives a body:**
+- **FlyGM** (arXiv 2602.17997, Feb 2026, preprint): FlyWire connectome as a fixed message-passing graph. The
+  encoder/decoder/update MLP is trained by imitation + PPO (backprop); one fly body (flybody); a separate model per
+  task. A degree-preserving rewired and an ER random graph under the same pipeline:
+  - position error equal (0.0280 vs 0.0272 vs 0.0449);
+  - **turning/angle error clearly better with the connectome (8.3 vs 13.6 vs 125)**.
+- **connectome-pilot** (GitHub prototype, no paper): a 256-neuron FlyWire LIF sub-circuit, reward-modulated STDP on 62
+  weights plus a linear readout. Rover and 2-link arm, one brain, run separately. Shuffled/random controls: "no clear
+  win" on success (62% vs 58% / 62%); the connectome crashes less. 8–24 episodes.
+- **hwihwalab "neuro-robo-connectome"** (Hugging Face card): MaleCNS + FlyWire LIF with "dopamine reward plasticity";
+  claims 8 bodies (Go1, G1, humanoids, drone, hexapod…) and "100% zero-shot". No method, paper or date; self-reported,
+  marketing-style; its sim-to-real firmware is a hand-written controller. Its sibling "malecns-connectome-robotics-2026"
+  returned 401. **Unverifiable, but it overlaps our headline.**
+- **FlyCNS** (arXiv 2609.28816, Sep 2026): a BANC-derived fixed prior for communication-constrained PPO control of one
+  Go1. Hobby projects run FlyWire LIF in the fly's own body (NeuroMechFly). The C. elegans LEGO robot (OpenWorm, 2014).
+
+**One controller, many bodies (not connectomes):**
+- CrossFormer (2024: arms, wheeled, quadcopter, quadruped) and URMA / embodiment-scaling laws (2025: Go2, H1). All
+  backprop on large data.
+- Mergeable nervous systems (Nat. Commun. 2017).
+- Multi-morphology distillation (GECCO 2024).
+
+**Mechanisms:**
+- Hebbian plasticity in random networks adapting to morphology damage (Najarro & Risi, NeurIPS 2020).
+- Progressive neural networks (2016): append a column per task, freeze old ones. This is the analogue of our
+  append-only peripheries and the reason our non-interference is expected.
+- Body schema from motor babbling + Hebbian learning: decades of developmental robotics.
+- Simultaneous control: DAIR (attention, two robots), Figure Helix (one VLA, two robots); none connectome-based, none
+  with local learning.
+
+**Assessment:**
+- **Not found elsewhere** (as far as this search reaches): the combination of
+  - one real fly connectome (MaleCNS core) as a fixed shared centre;
+  - per-body peripheries grown by copying neurons;
+  - only local learning (Hebbian body maps, reward-gated perturbation), no backprop;
+  - four very different bodies (quadruped, humanoid, insect, drone) learned in sequence with bit-identical retention;
+  - all four run at once, with a measured attention dose-response.
+- **Not novel:** babbling body maps; append-only growth against forgetting (progressive nets); one brain many bodies as
+  a goal (backprop policies already do it, better).
+- **The headline** "a fly connectome controls many robot bodies" is claimed (unverified) by the hwihwalab card, so
+  "first" is not safe.
+- **Our control** (random wiring learns body maps equally) agrees with connectome-pilot and FlyGM's position error.
+  FlyGM's turning advantage suggests the wiring may matter for skills, which is exactly our unfinished skills
+  comparison.
+
 ## 7. Open problems and next steps
 
 **Superseded 2 Nov:** the current plan and gates are in `Embodiogenesis.md` §6 (Phase 0: sparse engine,
