@@ -7620,6 +7620,33 @@ page could not be read.
   FlyGM's turning advantage suggests the wiring may matter for skills, which is exactly our unfinished skills
   comparison.
 
+### 6.76 Skills, fly vs random wiring: inconclusive. Practising with the others running: fails (29 Nov)
+
+**Skills comparison:** `babble-skills-flywired` / `babble-skills-random` (`random_core 777`). Both from-scratch brains
+(§6.73) practise the dog's skills 120 min with identical settings. The loader confirmed the older random brains with
+"wiring not recorded (older brain); trusting this run's --random_core 777".
+
+| tilt roll L / R / down / up, one test life each | before | after 120 min | mean gain |
+|---|---|---|---|
+| fly-wired, brain 1 | −32 / +40 / +53 / −27% | +69 / +75 / +63 (fell) / +64% | +59 points |
+| fly-wired, brain 2 | −7 / +28 / +50 / −7% | +79 / +90 / +93 / +62% | +65 |
+| random-wired, brain 1 | −25 / +31 / +57 / −22% | +86 / +54 / +92 / +62% | +64 |
+| random-wired, brain 2 | +17 / 0 / +50 / +35% | +34 / +70 / −12 (fell) / +72% | +16 |
+
+- Both wirings learn tilt from scratch. Three of the four brains gained about +60 points; one random brain gained
+  little.
+- With one test life per direction and two brains per arm, this is **inconclusive**: no evidence of a fly-wiring
+  advantage.
+- Settling it needs the 30-life evaluation (`--turn_eval` tilt section) and more brains per arm.
+- Front paws lighten in both arms (FL/FR 42 → 25–30 N).
+
+**1b. Practice with the others running:** `babble-pw-others`, `--practice_with g1,fly,drone`, 90 min.
+- Dog up at the end of practice trials: **14% (brain 1), 0% (brain 2)**; tilt practice score +11–13%.
+- With all bodies at full input, the dog falls in almost every trial, so practice has nothing to learn from.
+  **Fails.** The arm practised alone (`babble-pw-alone`) then collapses with the others running (§6.73 notes,
+  `babble-pw-alone-eval`: up 3% / 0%).
+- The attention gate (§6.73) is the approach that works. Untried: practising with the others at a reduced gate.
+
 ## 7. Open problems and next steps
 
 **Superseded 2 Nov:** the current plan and gates are in `Embodiogenesis.md` §6 (Phase 0: sparse engine,
