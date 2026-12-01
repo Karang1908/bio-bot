@@ -12,6 +12,8 @@ from world.controllers import MODES, BodyController, actuator_kind
 from world.free_world import World
 from world.water import WaterForces
 
+from .performer import Performer
+
 CONTROL_EVERY = 2          # physics steps per control update (1 ms steps -> 500 Hz control)
 MANUAL_DRIVE_TIMEOUT = 0.6  # s: the car stops if the studio stops sending throttle
 
@@ -51,6 +53,7 @@ class Simulation:
         self._drive_at: dict[str, float] = {}
         self.apple_spots = world.map.apple_spots if world.map else {}
         self.apple_spot = next(iter(self.apple_spots), "")
+        self.performer = Performer(self)
         self.reset()
 
     # -- lifecycle --------------------------------------------------------------------
@@ -95,6 +98,7 @@ class Simulation:
                     c.drive.throttle = c.drive.steer = 0.0
                 self.d.ctrl[c.h.actuators] = c.compute(self.d, dt * CONTROL_EVERY)
             self.water.apply(self.d)
+        self.performer.apply(self.d, dt)
         mujoco.mj_step(self.m, self.d)
         self._nstep += 1
         if not np.isfinite(self.d.qpos).all():
@@ -104,6 +108,7 @@ class Simulation:
     # -- commands ---------------------------------------------------------------------
     def reset(self, keep_modes: bool = False) -> None:
         with self.lock:
+            self.performer.stop("world reset")
             modes = {k: c.mode for k, c in self.controllers.items()}
             mujoco.mj_resetData(self.m, self.d)
             self.d.qpos[:] = self.world.home_qpos
@@ -134,6 +139,8 @@ class Simulation:
         if spot not in self.apple_spots:
             raise ValueError(f"unknown spot {spot!r}; choose from {list(self.apple_spots)}")
         with self.lock:
+            if self.performer.carrier is not None:
+                self.performer.release()
             self.apple_spot = spot
             self._place_apple(spot)
         self._event("world", f"Apple placed {spot}.")
@@ -252,6 +259,7 @@ class Simulation:
                 "apple": {"spot": self.apple_spot,
                           "position": [round(float(x), 3) for x in self.d.xpos[self.world.objects["apple"]]]},
                 "goal": self.goal.__dict__ if self.goal else None,
+                "show": self.performer.status(),
                 "log": self.log[-40:],
             }
 
