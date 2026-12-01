@@ -22,7 +22,7 @@ from world.controllers import MODES
 from world.free_world import build
 from world.maps import MAPS
 
-from . import prompt
+from . import planner, prompt
 from .brain_service import BrainService
 from .scene import build_scene, pack_poses
 from .sim import Simulation
@@ -30,7 +30,7 @@ from .sim import Simulation
 WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 POSE_HZ = 30
 STATUS_HZ = 5
-DEFAULT_CONFIG = {"map": "sandbox", "bodies": ["humanoid"]}
+DEFAULT_CONFIG = {"map": "sandbox", "bodies": ["humanoid", "dog", "drone", "fly"]}
 
 state: dict = {"version": 0}
 _switch_lock = threading.Lock()
@@ -153,6 +153,16 @@ class PromptIn(BaseModel):
     text: str
 
 
+class ThinkIn(BaseModel):
+    text: str
+    cam: list[float] | None = None
+
+
+class ActIn(BaseModel):
+    plan: str
+    option: str
+
+
 class ManualIn(BaseModel):
     index: int
     value: float
@@ -272,6 +282,36 @@ def run_prompt(body: PromptIn):
     if not body.text.strip():
         raise HTTPException(422, "empty command")
     return prompt.execute(sim(), body.text)
+
+
+# Brain regions (GROUPS index -> extra drive) lit while planning and while acting.
+THINK_DRIVE = {0: 0.35, 1: 0.9, 2: 1.3}
+ACT_DRIVE = {2: 0.6, 3: 1.2, 4: 0.5, 5: 0.9, 6: 1.1}
+
+
+@app.post("/api/think")
+def think(body: ThinkIn):
+    if not body.text.strip():
+        raise HTTPException(422, "empty instruction")
+    cam = (body.cam[0], body.cam[1]) if body.cam and len(body.cam) >= 2 else None
+    brain_service().stimulate(THINK_DRIVE, seconds=12.0)     # lit while the plan is being drafted
+    out = planner.think(sim(), body.text, cam)
+    if out["kind"] == "plan":
+        brain_service().stimulate(THINK_DRIVE, seconds=3.5)
+    return out
+
+
+@app.post("/api/act")
+def act(body: ActIn):
+    out = _run(lambda: planner.act(sim(), body.plan, body.option))
+    brain_service().stimulate(ACT_DRIVE, seconds=4.0)
+    return out
+
+
+@app.post("/api/act/stop")
+def act_stop():
+    sim().performer.stop("stopped from the chat")
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------------------- brain
