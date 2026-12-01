@@ -1,4 +1,4 @@
-# Agent instructions for bio-bot
+# Agent instructions for bio-bot 
 
 These standing project rules come from the owner's instructions and the recorded experiments.
 Within project guidance, the latest explicit owner instruction takes precedence over older documentation.
