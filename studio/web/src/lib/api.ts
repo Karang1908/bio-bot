@@ -1,5 +1,5 @@
 import { brainActivity, getState, poses, setState } from "./store";
-import type { BrainInfo, ConfigInfo, InspectInfo, LiveInfo, PromptReply, SceneDef, Status } from "./types";
+import type { BrainInfo, ConfigInfo, InspectInfo, LiveInfo, PromptReply, SceneDef, Status, ThinkReply } from "./types";
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -34,6 +34,9 @@ export const api = {
   speed: (value: number) => request("POST", "/api/world/speed", { value }),
   placeApple: (spot: string) => request("POST", "/api/world/apple", { spot }),
   prompt: (text: string) => request<PromptReply>("POST", "/api/prompt", { text }),
+  think: (text: string, cam: [number, number]) => request<ThinkReply>("POST", "/api/think", { text, cam }),
+  act: (plan: string, option: string) => request<{ run: string; title: string; bodies: string[] }>("POST", "/api/act", { plan, option }),
+  stopAct: () => request("POST", "/api/act/stop"),
   listen: (on: boolean) => request<{ listening: boolean }>("POST", "/api/brain/listen", { on }),
   brain: () => request<BrainInfo>("GET", "/api/brain"),
   config: () => request<ConfigInfo>("GET", "/api/config"),
