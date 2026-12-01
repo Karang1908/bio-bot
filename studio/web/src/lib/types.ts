@@ -146,9 +146,40 @@ export interface Status {
   bodies: Record<string, BodyStatus>;
   apple: { spot: string; position: [number, number, number] };
   goal: Goal | null;
+  show: ShowStatus | null;
   log: LogEntry[];
   version: number;
 }
+
+/** A chat plan being carried out in the world. */
+export interface ShowStatus {
+  id: string;
+  option: string;
+  title: string;
+  state: "running" | "done" | "stopped";
+  elapsed: number;
+  result: { ok: boolean; summary: string; seconds: number; distance?: Record<string, number> } | null;
+  bodies: Record<string, { label: string; index: number; of: number; done: boolean }>;
+  carrier: string | null;
+}
+
+export interface TraceLine { region: string; group: number; text: string }
+
+export interface PlanOption {
+  id: string;
+  title: string;
+  summary: string;
+  tag: string;
+  bodies: string[];
+  steps: string[];
+  eta: number;
+  confidence: number;
+  recommended: boolean;
+}
+
+export type ThinkReply =
+  | { kind: "direct"; intent: string; reply: string }
+  | { kind: "plan"; id: string; intent: string; reply: string; trace: TraceLine[]; options: PlanOption[]; recommended: string };
 
 export interface BrainGroup {
   key: string;
