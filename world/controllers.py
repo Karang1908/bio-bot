@@ -75,6 +75,7 @@ class BodyController:
         self.enabled = True
         self.strength = np.ones(len(acts))                # damage: per-actuator multiplier
         self.noise = np.zeros(len(acts))
+        self.offset = np.zeros(len(acts))                 # added to hold targets (studio demo gaits)
         self.babble_amp = 0.35
         self.hover = Hover(world, self.h) if self.kind == "aerial" else None
         self.drive = Drive(world, self.h) if self.kind == "vehicle" else None
@@ -135,10 +136,10 @@ class BodyController:
                 u[mj] = KP_MOTOR * (self.manual[mj] - d.qpos[self.qadr[mj]]) - KD_MOTOR * d.qvel[self.dadr[mj]]
         else:
             half = np.where(self.limited, (self.hi - self.lo) / 2, 1.0)
-            u = self.hold_target + wiggle * half
+            u = self.hold_target + self.offset + wiggle * half
             if self.motor_joint.any():
                 mj = self.motor_joint
-                target = self.joint_target[mj] + wiggle[mj] * 0.6
+                target = self.joint_target[mj] + self.offset[mj] + wiggle[mj] * 0.6
                 q = d.qpos[self.qadr[mj]]
                 qd = d.qvel[self.dadr[mj]]
                 u[mj] = KP_MOTOR * (target - q) - KD_MOTOR * qd
