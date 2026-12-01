@@ -36,7 +36,7 @@ export default function BrainPanel() {
 
   return (
     <div className="brain-tab">
-      <p className="muted">Real fruit-fly wiring (MaleCNS) · not trained yet</p>
+      <p className="muted">Real fruit-fly wiring (MaleCNS) · live</p>
       <label className="switch-row">
         <span>
           <strong>Listening to the bodies</strong>
@@ -102,8 +102,10 @@ export default function BrainPanel() {
       </ul>
       <p className="note">
         When a body moves, its joint sensors excite the <strong>Senses</strong> neurons and the signal
-        spreads through the real fly wiring. Nothing is trained yet, so the brain only listens: it doesn't
-        move the bodies. Hover a group to see where it is.
+        spreads through the real fly wiring. When you give a goal in the chat, the <strong>Vision</strong> and
+        <strong> Central brain</strong> regions light up while it plans, and <strong>Brain → body</strong>,
+        the <strong>Nerve cord</strong> and the <strong>Muscles</strong> while the bodies carry it out. Hover a
+        group to see where it is.
       </p>
 
       <h3 className="section-title">Training roadmap</h3>
