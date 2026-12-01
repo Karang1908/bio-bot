@@ -14,6 +14,7 @@ from .sim import Simulation
 BRAIN_HZ = 20
 DRIVE_GAIN = 0.4       # sense-neuron drive per unit of normalised joint speed
 DRIVE_FLOOR = 0.3      # rad/s (or m/s): movement smaller than this barely registers
+ACTING = {3: 0.8, 5: 0.6, 6: 0.8}   # brain -> body, nerve cord, muscles: lit while a chat plan runs
 
 
 class BrainService:
@@ -32,6 +33,7 @@ class BrainService:
         self._thread: threading.Thread | None = None
         self._reset_requested = False
         self.step_ms = 0.0
+        self._pulses: list[tuple[np.ndarray, float, float]] = []   # neurons, level, until (wall clock)
 
     # -- lifecycle ------------------------------------------------------------------------
     def start(self) -> None:
@@ -62,6 +64,19 @@ class BrainService:
         if self._thread:
             self._thread.join(timeout=2)
 
+    def stimulate(self, levels: dict[int, float], seconds: float, fraction: float = 0.12) -> None:
+        """Extra drive on a random share of each neuron group (group index -> level) for a while."""
+        b = self.brain
+        if b is None:
+            return
+        until = time.perf_counter() + seconds
+        rng = np.random.default_rng()
+        pulses = [(rng.choice(idx, size=max(1, int(len(idx) * fraction)), replace=False), lv, until)
+                  for g, lv in levels.items() if len(idx := b._group_index[g])]
+        with self.lock:
+            now = time.perf_counter()
+            self._pulses = [p for p in self._pulses if p[2] > now] + pulses
+
     def set_listening(self, on: bool) -> None:
         self.listening = on
         if not on:
@@ -84,10 +99,24 @@ class BrainService:
             level = np.clip(np.abs(v) / (rms + DRIVE_FLOOR), 0, 3) * DRIVE_GAIN
             neurons = b.channels_for(key, len(v))
             np.add.at(drive, neurons, np.repeat(level[:, None], neurons.shape[1], axis=1))
+        now = time.perf_counter()
+        self._pulses = [p for p in self._pulses if p[2] > now]
+        for idx, lv, until in self._pulses:
+            flicker = 0.75 + 0.5 * self._rng.random(len(idx))
+            drive[idx] += lv * flicker * min(1.0, (until - now) / 0.6)
+        run = sim.performer.run
+        if run and run["state"] == "running":
+            if self._acting is None:
+                self._acting = [(self._rng.choice(idx, size=max(1, len(idx) // 10), replace=False), lv)
+                                for g, lv in ACTING.items() if len(idx := b._group_index[g])]
+            for idx, lv in self._acting:
+                drive[idx] += lv * (0.6 + 0.8 * self._rng.random(len(idx)))
         return drive
 
     def _run(self, graph: dict, ready: threading.Event) -> None:
         self.brain = Brain(graph)
+        self._rng = np.random.default_rng(1)
+        self._acting = None
         self._summary = self.brain.group_summary()
         ready.set()
         period = 1.0 / BRAIN_HZ
